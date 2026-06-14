@@ -476,7 +476,12 @@ function serveStatic(req, res, pathname) {
       sendError(res, 404, '页面不存在');
       return;
     }
-    res.writeHead(200, { 'Content-Type': contentType(filePath) });
+    res.writeHead(200, {
+      'Content-Type': contentType(filePath),
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0'
+    });
     res.end(data);
   });
 }

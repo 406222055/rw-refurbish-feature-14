@@ -69,6 +69,30 @@ function badgeClass(order) {
   return '';
 }
 
+function appearanceBadgeClass(appearance) {
+  const map = {
+    'A级': 'appearance-a',
+    'B级': 'appearance-b',
+    'C级': 'appearance-c',
+    'D级': 'appearance-d'
+  };
+  return map[appearance] || '';
+}
+
+function appearanceBadge(appearance) {
+  if (!appearance) return '';
+  return `<span class="badge ${appearanceBadgeClass(appearance)}">${escapeHtml(appearance)}</span>`;
+}
+
+function appearanceSummary(order) {
+  return `
+    <div class="appearance-summary">
+      <strong>外观等级：</strong>${appearanceBadge(order.device.appearance)}
+      <span style="color: var(--muted); margin-left: 12px;">${escapeHtml(order.device.brand)} ${escapeHtml(order.device.model)} · ${escapeHtml(order.device.category)}</span>
+    </div>
+  `;
+}
+
 async function loadDashboard() {
   state.dashboard = await request('/api/dashboard');
   render();
@@ -124,7 +148,7 @@ function renderOrders() {
             <h3>${escapeHtml(order.orderNo)} · ${escapeHtml(order.device.brand)} ${escapeHtml(order.device.model)}</h3>
             <p class="meta">
               ${escapeHtml(order.customer.name)} ${escapeHtml(order.customer.phone)}<br>
-              ${escapeHtml(order.device.category)} · ${escapeHtml(order.device.appearance)} · 序列号 ${escapeHtml(order.device.serialNo || '未填')}
+              ${escapeHtml(order.device.category)} · ${appearanceBadge(order.device.appearance)} · 序列号 ${escapeHtml(order.device.serialNo || '未填')}
             </p>
           </div>
           <div class="quote-row">
@@ -200,6 +224,7 @@ function openDialog(title, bodyHtml, submitText, onSubmit) {
 
 function diagnosisDialog(order) {
   openDialog(`诊断 ${order.orderNo}`, `
+    ${appearanceSummary(order)}
     <label class="full">故障描述<textarea name="fault" required>${escapeHtml(order.diagnosis?.fault || '')}</textarea></label>
     <label class="full">诊断结果<textarea name="result" required>${escapeHtml(order.diagnosis?.result || '')}</textarea></label>
     <label>技师<input name="technician" required value="${escapeHtml(order.diagnosis?.technician || '周岚')}" /></label>
@@ -214,6 +239,7 @@ function quoteDialog(order) {
     { name: '清洁检测', cost: 30, price: 90 }
   ];
   openDialog(`报价 ${order.orderNo}`, `
+    ${appearanceSummary(order)}
     <div class="quote-lines">
       ${items.map(item => `
         <div class="quote-line">
@@ -247,6 +273,7 @@ function quoteDialog(order) {
 
 function approveDialog(order) {
   openDialog(`确认报价 ${order.orderNo}`, `
+    ${appearanceSummary(order)}
     <p class="full">客户已确认报价 ${money.format(order.quote?.priceTotal || 0)}，确认后工单进入待翻新。</p>
   `, '确认', async () => {
     await request(`/api/workorders/${order.id}/approve`, { method: 'POST', body: '{}' });
@@ -255,6 +282,7 @@ function approveDialog(order) {
 
 function refurbishmentDialog(order) {
   openDialog(`翻新记录 ${order.orderNo}`, `
+    ${appearanceSummary(order)}
     <label class="full">处理内容<textarea name="content" required>更换损耗件并完成整机清洁，功能复测正常。</textarea></label>
     <label>操作人<input name="operator" required value="陈一" /></label>
     <label>工时<input name="hours" type="number" min="0" step="0.5" value="1.5" /></label>
@@ -265,6 +293,7 @@ function refurbishmentDialog(order) {
 
 function qualityCheckDialog(order) {
   openDialog(`质检 ${order.orderNo}`, `
+    ${appearanceSummary(order)}
     <label>结果
       <select name="result">
         <option value="pass">通过</option>
@@ -280,6 +309,7 @@ function qualityCheckDialog(order) {
 
 function deliverDialog(order) {
   openDialog(`交付 ${order.orderNo}`, `
+    ${appearanceSummary(order)}
     <label>接收人<input name="receiver" required value="${escapeHtml(order.customer.name)}" /></label>
     <label>交付方式
       <select name="method">
@@ -296,6 +326,7 @@ function deliverDialog(order) {
 
 function cancelDialog(order) {
   openDialog(`取消 ${order.orderNo}`, `
+    ${appearanceSummary(order)}
     <label class="full">取消原因<textarea name="reason" required>客户取消翻新。</textarea></label>
   `, '确认取消', async payload => {
     await request(`/api/workorders/${order.id}/cancel`, { method: 'POST', body: JSON.stringify(payload) });

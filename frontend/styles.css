@@ -305,6 +305,46 @@ button:disabled {
   background: var(--danger);
 }
 
+.badge.appearance-a {
+  color: #054f31;
+  background: #d1fae5;
+}
+
+.badge.appearance-b {
+  color: #1e40af;
+  background: #dbeafe;
+}
+
+.badge.appearance-c {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.badge.appearance-d {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.appearance-summary {
+  grid-column: 1 / -1;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+
+.appearance-summary strong {
+  margin-right: 8px;
+  color: var(--ink);
+}
+
+.appearance-summary .badge {
+  font-size: 13px;
+  padding: 2px 10px;
+  min-height: 24px;
+}
+
 .info-row {
   margin: 14px 0;
 }
